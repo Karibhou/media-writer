@@ -77,7 +77,7 @@ STATE_DIR="${WOOTC_WIFI_STATE:-/var/lib/wootc}"
 # first real (uid>=1000) user's selection — the person doing the migration.
 _u=$(awk -F: '$3>=1000 && $3<65534 {print $1; exit}' /etc/passwd 2>/dev/null || true)
 if [[ -n "$_u" ]] && ! chooser "$_u" wifi; then
-    log "wifi: skipped (turned off in the migration chooser)"
+    log "wifi: skipped (turned off in the migration chooser, or recorded choices could not be read)"
     # Opting out of the import is not consent to keep the keys on disk.
     destroy_export "$SRC"
     destroy_export "$ORIGIN"
