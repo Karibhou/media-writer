@@ -1,6 +1,6 @@
 ---
 name: Media Writer issue
-about: Report a problem or suggest a change to Bluefin Media Writer.
+about: Report a problem or suggest a change to Escape Hatch.
 ---
 
 ## What happened or what would you like to change?

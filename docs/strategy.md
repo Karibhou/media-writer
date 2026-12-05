@@ -1,6 +1,6 @@
 # Strategic dashboard
 
-With Bluefin Media Writer, you can write a USB installer or move a computer
+With Escape Hatch, you can write a USB installer or move a computer
 to Bluefin. Use this page to see how open work serves those goals and to find
 the checks behind each change. The links show the current records in GitHub.
 

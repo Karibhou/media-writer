@@ -1,7 +1,7 @@
 # Observability runbook
 
 Use this guide to investigate a failed check or an unexpected change from an
-automated task in Bluefin Media Writer.
+automated task in Escape Hatch.
 
 ## Find the signal
 
