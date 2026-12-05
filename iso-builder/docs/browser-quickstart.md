@@ -27,10 +27,9 @@ depends on evidence, not preference (`app/public/quick-start.js`):
    no installer pin. It needs an ISO for the image in `downloads.json`. No
    cell has one today: download.tunaos.org holds no ISOs, so `downloads.json`
    lists none (#676).
-4. The page can offer Escape Hatch, the native app in `desktop/`.
-   The download button starts with **Get** and names the app and your
-   operating system. It may use the former name, Bluefin Media Writer.
-   The app writes the USB stick on your computer.
+4. **Get Escape Hatch.** The page uses this route when the native app
+   (`desktop/`) has a release. The download button reads **Get Escape Hatch
+   for** your operating system. The app writes the USB stick on your computer.
 5. **Build on your computer.** The page shows the local instructions of the
    full builder.
 
@@ -45,8 +44,8 @@ Its button sends the page link to your computer, or copies the link when the
 phone cannot share it. The link opens the page on the same desktop and base.
 
 Escape Hatch can have a release for your operating system. Then the
-page also offers it under the button on the other routes. It says the app
-can write the USB stick for you, and may use its former name, Bluefin Media Writer.
+page also offers it under the button on the other routes: **Or skip the ISO
+file: Escape Hatch downloads TunaOS and writes the USB stick for you.**
 Two links follow the download button:
 
 - **Open in Media Writer** opens the installed app on the selected image
