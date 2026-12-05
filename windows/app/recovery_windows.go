@@ -55,8 +55,9 @@ func runRecoverStartup() error {
 		return nil // nothing armed
 	}
 
+	// Task repair must not prevent the verdict or one-shot disarm.
 	if err := ensureRecoveryTasks(); err != nil {
-		return fmt.Errorf("reconciling recovery tasks at startup: %w", err)
+		fmt.Fprintf(os.Stderr, "reconciling recovery tasks at startup: %v\n", err)
 	}
 
 	if !ok {
@@ -403,7 +404,7 @@ func reconcileRecoveryTask(spec recoveryTaskIdentity) error {
 // verdict exists.
 func runRecoverPrompt() error {
 	if err := ensureRecoveryTasks(); err != nil {
-		return fmt.Errorf("reconciling recovery tasks at logon: %w", err)
+		fmt.Fprintf(os.Stderr, "reconciling recovery tasks at logon: %v\n", err)
 	}
 	v, err := readRecoveryVerdict()
 	if err != nil {
