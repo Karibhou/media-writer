@@ -143,7 +143,7 @@ Error kinds with extra fields:
 
 ## Opening the app on a target
 
-The website opens a Media Writer on the image the visitor picked. That is a
+The website opens Escape Hatch on the image the visitor picked. That is a
 GUI contract, not a helper subcommand; all three apps implement it the same
 way.
 

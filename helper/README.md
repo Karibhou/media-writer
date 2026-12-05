@@ -44,7 +44,7 @@ module at the pinned version, so its dependencies are exactly tacklebox's
 `purebuild` declares `punchReader` only for Linux and does not compile for
 macOS or Windows; `build-engine` adds
 [`punch_other.go.txt`](cmd/build-engine/punch_other.go.txt) (a plain
-reader for `--rootfs-tar`, a flag the Media Writer never passes) to the copy.
+reader for `--rootfs-tar`, a flag Escape Hatch never passes) to the copy.
 No tacklebox file is modified. Upstreaming that file to tacklebox removes the
 shim.
 
