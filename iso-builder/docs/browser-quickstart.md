@@ -43,9 +43,9 @@ that you need a Windows, Mac or Linux PC and a USB stick of 16 GB or larger.
 Its button sends the page link to your computer, or copies the link when the
 phone cannot share it. The link opens the page on the same desktop and base.
 
-Escape Hatch can have a release for your operating system. Then the
-page also offers it under the button on the other routes: **Or skip the ISO
-file: Escape Hatch downloads TunaOS and writes the USB stick for you.**
+When Escape Hatch has a release for your operating system, the page also
+offers it below the button on the other routes. This option skips the ISO
+file. The app downloads TunaOS and writes the USB stick for you.
 Two links follow the download button:
 
 - **Open in Media Writer** opens the installed app on the selected image
