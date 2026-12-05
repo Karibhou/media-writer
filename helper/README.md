@@ -1,6 +1,6 @@
 # tunaos-media-helper
 
-The backend every Bluefin Media Writer app spawns for the "Write a USB
+The backend every Escape Hatch app spawns for the "Write a USB
 installer" mode: it lists the catalog and safe drives, stages the prepared
 installer image (`medium`, tacklebox `write-medium`), and writes it to a USB
 stick with a read-back check. It also still builds a live ISO locally with

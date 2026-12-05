@@ -3,14 +3,14 @@
   <id>io.projectbluefin.MediaWriter</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>Apache-2.0</project_license>
-  <name>Bluefin Media Writer</name>
+  <name>Escape Hatch</name>
   <summary>Make a bootable Bluefin USB stick</summary>
   <developer id="org.tunaos">
     <name>Bluefin</name>
   </developer>
   <description>
     <p>
-      Pick the desktop you want, and Bluefin Media Writer builds the Bluefin
+      Pick the desktop you want, and Escape Hatch builds the Bluefin
       live system on your computer and writes it to a USB stick. Restart
       from the stick to try Bluefin and install it.
     </p>

@@ -1,4 +1,4 @@
-# Bluefin Media Writer
+# Escape Hatch
 
 One repository for every way onto Bluefin: an app per operating system, the
 browser ISO builder, and the migration engine.

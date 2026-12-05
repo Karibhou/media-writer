@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Bluefin Media Writer
+Name=Escape Hatch
 GenericName=USB Stick Writer
 Comment=Make a bootable Bluefin USB stick
 Exec=bluefin-media-writer %u

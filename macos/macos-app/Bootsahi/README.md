@@ -1,4 +1,4 @@
-# Bluefin Media Writer for macOS (Swift package `Bootsahi`) — partially CI-verified
+# Escape Hatch for macOS (Swift package `Bootsahi`) — partially CI-verified
 
 One app, two modes. After the welcome screen the user chooses:
 
@@ -32,7 +32,7 @@ is refused while the Mac install is repartitioning or waiting for recoveryOS.
 The scheme is registered by `CFBundleURLTypes` in
 [`Packaging/Info.plist`](Packaging/Info.plist) and handled by `onOpenURL`.
 
-The bundle is named and displayed "Bluefin Media Writer"
+The bundle is named and displayed "Escape Hatch"
 (`io.projectbluefin.MediaWriter`); the Swift package, product and executable stay
 `Bootsahi`.
 
@@ -78,7 +78,7 @@ From `macos/`, with Xcode and Go:
 ```sh
 (cd macos-app/Bootsahi && swift test)        # unit tests; the writer's run the fake helper
 scripts/build-media-helper.sh                # macos-app/Bootsahi/build/helper/*
-scripts/build-app.sh                         # macos-app/Bootsahi/build/Bluefin Media Writer.app (ad-hoc signed)
+scripts/build-app.sh                         # macos-app/Bootsahi/build/Escape Hatch.app (ad-hoc signed)
 scripts/make-dmg.sh                          # macos-app/Bootsahi/build/Bluefin-Media-Writer-macOS.dmg
 ```
 
@@ -131,7 +131,7 @@ password prompt); `--catalog-base-url URL` is passed to `helper catalog`.
   administrator prompt (`HelperClient.swift`), the flow as a pure reducer
   (`FlowState.swift`) and its side effects (`FlowController.swift`), link
   parsing (`LaunchLink.swift`) and the writer's strings. Apache-2.0, copied
-  from the Bluefin Media Writer macOS app (iso-builder `desktop/macos`); each
+  from the Escape Hatch macOS app (iso-builder `desktop/macos`); each
   file keeps its Apache notice and says what changed, and
   [`LICENSE-APACHE-2.0`](LICENSE-APACHE-2.0) is shipped in the app.
 

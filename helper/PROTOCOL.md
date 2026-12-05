@@ -1,6 +1,6 @@
 # `tunaos-media-helper` protocol (version 1)
 
-The Bluefin Media Writer GUIs (macOS SwiftUI, Windows WinUI 3, Linux GTK4) never
+The Escape Hatch GUIs (macOS SwiftUI, Windows WinUI 3, Linux GTK4) never
 build or write anything themselves. They spawn `tunaos-media-helper`, a Go CLI
 in [`helper/`](./) that wraps the tacklebox engine (the same engine the
 browser WASM build and `purebuild` use), and read its events.

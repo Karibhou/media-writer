@@ -1,6 +1,6 @@
 name: media-writer-release
 
-# Publishes Bluefin Media Writer for Windows (ignoring macOS): on a tag
+# Publishes Escape Hatch for Windows (ignoring macOS): on a tag
 # media-writer-vYY.MM.xx (e.g. media-writer-v26.12.0), builds the Windows boot
 # assets and the bluefin brand of windows/ (WinUI shell, Go engine, and media
 # helper), producing bluefin.exe and Bluefin-Media-Writer-Windows-x64.msi,
@@ -175,7 +175,7 @@ jobs:
           cp ../signing.json signing.json
           cat SHA256SUMS
           {
-            echo "### Bluefin Media Writer $VERSION ($([ "$DRY_RUN" = true ] && echo 'dry run, no release' || echo "release $TAG"))"
+            echo "### Escape Hatch $VERSION ($([ "$DRY_RUN" = true ] && echo 'dry run, no release' || echo "release $TAG"))"
             echo '```'
             cat SHA256SUMS
             echo '```'
@@ -197,7 +197,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         working-directory: dist
         run: |
-          notes="Bluefin Media Writer $VERSION — Bluefin Dakota Windows installer & USB media writer.
+          notes="Escape Hatch $VERSION — Bluefin Dakota Windows installer & USB media writer.
 
           | Platform | Download |
           |---|---|
@@ -205,4 +205,4 @@ jobs:
           | Windows 10/11 x64 (MSI) | Bluefin-Media-Writer-Windows-x64.msi |
 
           Verify downloads with SHA256SUMS. The other files are the boot files that the Windows app downloads. boot-SHA256SUMS lists them, signed with artifact-public-key.hex."
-          gh release create "$TAG" --verify-tag --title "Bluefin Media Writer $VERSION" --notes "$notes" ./*
+          gh release create "$TAG" --verify-tag --title "Escape Hatch $VERSION" --notes "$notes" ./*

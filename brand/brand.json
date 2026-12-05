@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "osName": "Bluefin",
-  "productName": "Bluefin Media Writer",
+  "productName": "Escape Hatch",
   "appId": "io.projectbluefin.MediaWriter",
   "urlScheme": "bluefin-media-writer",
   "assetPrefix": "Bluefin-Media-Writer",
