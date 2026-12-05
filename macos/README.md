@@ -41,7 +41,7 @@ by hand. CI does not generate it from harness results
 harness sweep itself ([#41](https://github.com/tuna-os/bootc-installer-asahi/issues/41))
 produced the two verified entries above, and a maintainer closed it.
 
-The app is **Escape Hatch** (shipped as Bluefin Media Writer). After the welcome screen, the
+The app is **Escape Hatch**, formerly known as Bluefin Media Writer. After the welcome screen, the
 user picks one of two modes. **Install Bluefin on this Mac** is the Bootsahi
 flow that this page describes. **Write a USB installer** writes a qualified
 installer image to a stick through the shared helper. See
