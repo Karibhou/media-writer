@@ -305,7 +305,7 @@ Recovery tasks use a copy of the engine staged with the Linux install.
 
 At recovery start, the engine checks the tasks. It recreates a missing task
 or repairs a task whose executable path changed. It leaves tasks with other
-identity differences in place and reports an error without stopping recovery.
+identity differences in place and reports an error. Recovery continues.
 When a recorded hash exists, it checks the staged engine against that hash first.
 If neither task can start, this check cannot run until recovery starts again.
 
