@@ -39,10 +39,12 @@ $StagedEspFiles = @(
     "efi/wootc/deployer-vmlinuz", "efi/wootc/deployer-initramfs.img", "efi/wootc/wootc-owned.txt"
 )
 
-# Every bcdedit call rewrites the BCD hive on the ESP, so its bytes are not
-# evidence of anything. A missing hive still counts.
+# Every bcdedit call rewrites the BCD hive on the ESP, and Windows Boot
+# Manager rewrites bootstat.dat on every boot, so their bytes are not
+# evidence of anything. A missing file still counts. bootstat.dat failed
+# every recovery cell's ESP check (runs 46427339786, 48860901034).
 function Test-VolatileEspFile([string]$Path) {
-    return ($Path -match '^efi/microsoft/(boot|recovery)/bcd(\.log\d*)?$')
+    return ($Path -match '^efi/microsoft/(boot|recovery)/(bcd(\.log\d*)?|bootstat\.dat)$')
 }
 
 # ── parsing ──────────────────────────────────────────────────────────────────
@@ -180,6 +182,9 @@ function Test-EspAgainstBaseline {
     }
     foreach ($p in $Current.Keys) {
         if ($Baseline.ContainsKey($p)) { continue }
+        # Windows Search may create this volume metadata file after the ESP is
+        # mounted. It is not a file staged or owned by wootc.
+        if ($p -eq 'system volume information/indexervolumeguid') { continue }
         if ($Mode -eq 'uninstalled') { $problems += "ESP file left behind: $p"; continue }
         if ($StagedEspFiles -notcontains $p) { $problems += "unexpected ESP file after retry (duplicate or stray): $p" }
     }

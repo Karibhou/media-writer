@@ -145,6 +145,14 @@ foreach ($f in @('efi/fedora/shimx64.efi', 'efi/fedora/grubx64.efi', 'efi/fedora
 }
 Expect-Clean (Test-EspAgainstBaseline -Baseline $espBase -Current $espRetried -Mode retried) 'staged files plus a rewritten BCD hive pass on retry'
 
+$espWindowsMetadata = $espBase.Clone()
+$espWindowsMetadata['system volume information/indexervolumeguid'] = 'V'
+Expect-Clean (Test-EspAgainstBaseline -Baseline $espBase -Current $espWindowsMetadata -Mode retried) 'Windows index metadata may appear after retry'
+Expect-Clean (Test-EspAgainstBaseline -Baseline $espBase -Current $espWindowsMetadata -Mode uninstalled) 'Windows index metadata may appear after uninstall'
+$espWindowsMetadataLookalike = $espWindowsMetadata.Clone()
+$espWindowsMetadataLookalike['system volume information/indexervolumeguid.bak'] = 'V'
+Expect-Flagged (Test-EspAgainstBaseline -Baseline $espBase -Current $espWindowsMetadataLookalike -Mode retried) 'unexpected ESP file after retry' 'a lookalike Windows metadata file remains unexpected'
+
 $espDup = $espRetried.Clone()
 $espDup['efi/wootc/deployer-vmlinuz.old'] = 'S'
 Expect-Flagged (Test-EspAgainstBaseline -Baseline $espBase -Current $espDup -Mode retried) 'duplicate or stray' 'a second copy of a staged file is caught'
@@ -161,6 +169,21 @@ Expect-Flagged (Test-EspAgainstBaseline -Baseline $espBase -Current $espRetried 
 $espGone = $espBase.Clone()
 $espGone.Remove('efi/microsoft/boot/bcd')
 Expect-Flagged (Test-EspAgainstBaseline -Baseline $espBase -Current $espGone -Mode uninstalled) 'removed: efi/microsoft/boot/bcd' 'a deleted BCD hive is caught even though its bytes are volatile'
+
+# Windows Boot Manager rewrites bootstat.dat on every boot (run 48860901034).
+$espBootstat = $espBase.Clone()
+$espBootstat['efi/microsoft/boot/bootstat.dat'] = 'B1'
+$espBootstatAfter = $espBootstat.Clone()
+$espBootstatAfter['efi/microsoft/boot/bootstat.dat'] = 'B2'
+Expect-Clean (Test-EspAgainstBaseline -Baseline $espBootstat -Current $espBootstatAfter -Mode uninstalled) 'a boot-rewritten bootstat.dat passes'
+$espBootstatGone = $espBootstat.Clone()
+$espBootstatGone.Remove('efi/microsoft/boot/bootstat.dat')
+Expect-Flagged (Test-EspAgainstBaseline -Baseline $espBootstat -Current $espBootstatGone -Mode uninstalled) 'removed: efi/microsoft/boot/bootstat.dat' 'a deleted bootstat.dat is still caught'
+$espLookalike = $espBootstat.Clone()
+$espLookalike['efi/microsoft/boot/bootstat.dat.bak'] = 'B1'
+$espLookalikeAfter = $espLookalike.Clone()
+$espLookalikeAfter['efi/microsoft/boot/bootstat.dat.bak'] = 'X'
+Expect-Flagged (Test-EspAgainstBaseline -Baseline $espLookalike -Current $espLookalikeAfter -Mode uninstalled) 'changed: efi/microsoft/boot/bootstat.dat.bak' 'only the exact bootstat.dat is volatile'
 
 # ── power ───────────────────────────────────────────────────────────────────
 
