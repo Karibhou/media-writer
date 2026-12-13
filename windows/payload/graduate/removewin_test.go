@@ -138,6 +138,7 @@ type fakeRW struct {
 	calls    []string
 	failConv bool
 	busyConv bool
+	convOut  string // when set: wootc-convert-dir fails with this output
 	varUUID  string
 }
 
@@ -153,6 +154,9 @@ func (f *fakeRW) RunInput(input, name string, args ...string) (string, error) {
 	case "wootc-convert-dir":
 		if f.failConv {
 			return "", errors.New("rsync failed")
+		}
+		if f.convOut != "" {
+			return f.convOut, errors.New("wootc-convert-dir: exit status 23")
 		}
 		if f.busyConv {
 			return "PROGRESS 100\n[wootc-convert-dir] BUSY: Music is open in rhythmbox. Close these apps and try again.\n",
@@ -470,6 +474,11 @@ func TestRemoveWindowsRefusesBeforeTheCommitPoint(t *testing.T) {
 		"the root is not the room's": func(fx *rwFixture) {
 			fx.mountinfo("8:4 /sysroot xfs /dev/vda4")
 		},
+		"/var does not fit in the space of Windows": func(fx *rwFixture) {
+			f, _ := os.Create(fx.path("var/home/alice/big.img"))
+			f.Truncate(64 * mib) // C: is 100000 sectors, about 49 MiB
+			f.Close()
+		},
 	}
 	for name, change := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -646,6 +655,42 @@ func TestVarMoveIsArmedAgainOnlyALimitedNumberOfTimes(t *testing.T) {
 	}
 }
 
+// The reason a /var copy refused belongs to that try. Arming the next try
+// clears it, so the final refusal does not show an earlier try's reason when
+// a later try failed before the copy could record one.
+func TestVarMoveRetryClearsTheLastTrysReason(t *testing.T) {
+	fx := newRWFixture(t)
+	fx.r.Drive = true
+	if err := fx.r.run(true); !errors.Is(err, errRebootRequired) {
+		t.Fatal(err)
+	}
+	writeFile(t, fx.path("proc/cmdline"), []byte("root=UUID=x rw\n"))
+	fx.mountinfo(mRoot)
+	if err := fx.r.run(false); !errors.Is(err, errRebootRequired) {
+		t.Fatal(err)
+	}
+	for i := 1; i <= rwVarRetriesMax; i++ {
+		s := fx.state()
+		s.VarMoveError = fmt.Sprintf("old reason %d", i)
+		if err := fx.r.saveState(s); err != nil {
+			t.Fatal(err)
+		}
+		writeFile(t, fx.path("proc/sys/kernel/random/boot_id"), []byte(fmt.Sprintf("retry-boot-%d\n", i)))
+		if err := fx.r.run(false); !errors.Is(err, errRebootRequired) {
+			t.Fatalf("try %d: %v", i, err)
+		}
+		if s := fx.state(); s.VarMoveError != "" {
+			t.Fatalf("try %d kept the reason %q", i, s.VarMoveError)
+		}
+	}
+	writeFile(t, fx.path("proc/sys/kernel/random/boot_id"), []byte("retry-boot-last\n"))
+	err := fx.r.run(false)
+	var r refusal
+	if !errors.As(err, &r) || strings.Contains(r.msg, "old reason") || !strings.Contains(r.msg, "journalctl") {
+		t.Fatalf("refusal %v", err)
+	}
+}
+
 // Stage 4 is only offered, and only runs, on a disk with one Windows: with a
 // second one, the MSR or WinRE found by type could be the other's.
 func TestOnlyADiskWithOneWindowsIsOffered(t *testing.T) {
@@ -725,6 +770,36 @@ func TestStatusSaysWhenTheOneDayWaitEnds(t *testing.T) {
 	fx.writeDisk()
 	if st, _ := fx.r.status(); st.OfferAt != "" {
 		t.Fatalf("offerAt %q on a disk that is refused", st.OfferAt)
+	}
+}
+
+func TestAFailedCopyIsNotAnEmptyFolder(t *testing.T) {
+	const empty = "[wootc-convert-dir] ERROR: /run/wootc/host/Users/alice/Documents exists but is empty (no files to migrate) — nothing to convert\n"
+	for name, c := range map[string]struct {
+		out     string
+		retired bool
+	}{
+		"the tool's own line":            {empty, true},
+		"a file name in a copy error":    {"rsync: [sender] read errors mapping \"/run/wootc/host/Users/alice/Documents/why the inbox is empty.txt\": Input/output error (5)\n", false},
+		"the line inside a copy error":   {"rsync: [sender] send_files failed to open \"/x/" + strings.TrimSpace(empty) + "\": Permission denied (13)\n", false},
+		"a file name that ends the line": {"cp: cannot open '/x/a exists but is empty (no files to migrate) — nothing to convert\n", false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			fx := newRWFixture(t)
+			fx.r.Drive = true
+			fx.sys.convOut = c.out
+			err := fx.r.run(true)
+			if err == nil || errors.Is(err, errRebootRequired) {
+				t.Fatalf("the removal went on: %v", err)
+			}
+			retired := contains(fx.sys.calls, "umount /var/home/alice/Documents")
+			if retired != c.retired {
+				t.Fatalf("folder retired: %v, want %v\n%s", retired, c.retired, strings.Join(fx.sys.calls, "\n"))
+			}
+			if s := fx.state(); s.Stage != "confirmed" || len(s.Converted) != 0 {
+				t.Fatalf("state %+v", s)
+			}
+		})
 	}
 }
 

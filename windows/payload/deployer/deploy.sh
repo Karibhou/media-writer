@@ -258,6 +258,23 @@ read_cmdline() {
     echo "$default"
 }
 
+# debug_flag [source]: the value of wootc.debug. The bare flag 'wootc.debug'
+# (as documented and as setup-wootc.ps1 passes it) reads as 1; read_cmdline
+# alone only matches 'wootc.debug=<value>' and would return empty for it.
+debug_flag() {
+    local arg line source="${1:-/proc/cmdline}" value
+    value="$(read_cmdline wootc.debug "" "$source")"
+    if [[ -z "$value" ]]; then
+        while IFS= read -r line; do
+            # shellcheck disable=SC2013  # intentional word splitting on cmdline
+            for arg in $line; do
+                [[ "$arg" == wootc.debug ]] && { value=1; break 2; }
+            done
+        done < "$source"
+    fi
+    echo "$value"
+}
+
 
 check_fault_injection() {
     local stage="$1"
@@ -286,7 +303,7 @@ HOSTNAME="$(read_cmdline wootc.hostname tunaos)"
 LUKS_TYPE="$(read_cmdline wootc.luks none)"
 LUKS_PASSPHRASE="$(read_cmdline wootc.luks-passphrase)"
 VAULT_PATH="$(read_cmdline wootc.vault)"
-DEBUG="$(read_cmdline wootc.debug)"
+DEBUG="$(debug_flag)"
 FAULT="$(read_cmdline wootc.fault)"
 
 # ── Observed vs product mode ────────────────────────────────────────────────
@@ -376,6 +393,19 @@ if [[ -n "$DEBUG_SSH_KEY_B64" ]]; then
 fi
 # The staged file is read later (after the NTFS mount); recorded here as a flag.
 DEBUG_SSH_KEY_FILE="/mnt/ntfs/wootc/install/debug_authorized_keys"
+
+# staged_debug_ssh_key <file>: print the first public key of a staged key
+# file, in a debug run (wootc.debug) or an observed run only. The key gives
+# root on the installed system through SSH, and the file is on the Windows
+# volume. A normal install must not take a root login from a file there.
+staged_debug_ssh_key() {
+    [[ -f "$1" ]] || return 0
+    if [[ -z "$WOOTC_OBSERVED" && "${DEBUG:-}" != 1 ]]; then
+        log "debug SSH key file $1 ignored: it needs wootc.debug or an observed run" >&2
+        return 0
+    fi
+    grep -E '^(ssh-|ecdsa-|sk-)' "$1" 2>/dev/null | head -1 || true
+}
 
 case "$BOOTLOADER" in grub2|systemd|auto) ;; *) err "unsupported bootloader: $BOOTLOADER"; exit 1 ;; esac
 case "$COMPOSEFS" in 0|1|auto) ;; *) err "unsupported composefs value: $COMPOSEFS (want 0|1|auto)"; exit 1 ;; esac
@@ -556,8 +586,8 @@ fi
 
 # Now that NTFS is mounted, pick up a staged debug SSH key if the cmdline did
 # not carry one, and derive the sshd-enable kernel karg (empty when no key).
-if [[ -z "$DEBUG_SSH_KEY" && -f "$DEBUG_SSH_KEY_FILE" ]]; then
-    DEBUG_SSH_KEY="$(grep -E '^(ssh-|ecdsa-|sk-)' "$DEBUG_SSH_KEY_FILE" 2>/dev/null | head -1 || true)"
+if [[ -z "$DEBUG_SSH_KEY" ]]; then
+    DEBUG_SSH_KEY="$(staged_debug_ssh_key "$DEBUG_SSH_KEY_FILE")"
 fi
 SSHD_KARG=""
 if [[ -n "$DEBUG_SSH_KEY" ]]; then
