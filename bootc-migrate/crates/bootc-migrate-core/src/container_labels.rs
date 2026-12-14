@@ -182,7 +182,14 @@ impl StorageOutcome {
 /// that the user put there. The work runs with the owner's file access
 /// ([`as_owner`]): the kernel refuses what the owner may not touch, and a
 /// file made here belongs to the owner without a `chown`.
+///
+/// A storage root that is not a real directory (gone, or replaced with a
+/// symbolic link) has nothing to clear: it is skipped, not reported as a
+/// failure, and the link is never followed.
 pub fn clear_storage(storage: &ContainerStorage, dry_run: bool) -> Result<StorageOutcome> {
+    if !is_real_dir(&storage.graphroot) {
+        return Ok(StorageOutcome::default());
+    }
     as_owner(storage, || clear_storage_as_caller(storage, dry_run))
 }
 
@@ -209,7 +216,9 @@ fn as_owner<T: Send>(
             storage.uid
         );
     }
-    let dir = fs::metadata(&storage.graphroot)
+    // Not followed: a root swapped for a link after the caller's check is
+    // judged by the link itself, and the work refuses a link.
+    let dir = fs::symlink_metadata(&storage.graphroot)
         .with_context(|| format!("statting {}", storage.graphroot.display()))?;
     if dir.uid() != storage.uid {
         bail!(
@@ -219,7 +228,10 @@ fn as_owner<T: Send>(
         );
     }
     let uid = rustix::fs::Uid::from_raw(storage.uid);
-    // The group of a directory that the user owns is a group the user is in.
+    // The thread takes the storage root's group. That is usually the user's
+    // primary group, but a setgid parent or an admin's `chgrp` can give the
+    // root a group the user is not in; the thread then has that group's
+    // access. The user already owns the root and everything they made in it.
     let gid = rustix::fs::Gid::from_raw(dir.gid());
     std::thread::scope(|scope| {
         scope
@@ -674,6 +686,26 @@ mod tests {
         let err = clear_storage(&storage, false).unwrap_err();
 
         assert!(err.to_string().contains("only root"), "{err:#}");
+        assert!(fs::read_to_string(&json).unwrap().contains("MountLabel"));
+    }
+
+    #[test]
+    fn a_symlinked_root_of_another_user_is_skipped_not_failed() {
+        let dir = tempfile::tempdir().unwrap();
+        let other = rustix::process::geteuid().as_raw() + 1;
+        let (target, json) = labelled_storage(dir.path(), other);
+        let link = dir.path().join("link");
+        std::os::unix::fs::symlink(&target.graphroot, &link).unwrap();
+        let missing = dir.path().join("missing");
+
+        for graphroot in [link, missing] {
+            let storage = ContainerStorage {
+                graphroot,
+                uid: other,
+            };
+            let outcome = clear_storage(&storage, false).unwrap();
+            assert_eq!(outcome, StorageOutcome::default());
+        }
         assert!(fs::read_to_string(&json).unwrap().contains("MountLabel"));
     }
 }
