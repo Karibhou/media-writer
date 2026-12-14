@@ -255,11 +255,16 @@ def self_test():
     return 0
 
 
+def wants_remove_windows_dialog(status):
+    """Open the dialog by itself only while the removal is offered."""
+    return bool(remove_windows_offered(status) and not status.get("stage"))
+
+
 def build_gui():
     import gi
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
-    from gi.repository import Adw, Gtk, GLib  # noqa: E402
+    from gi.repository import Adw, Gio, Gtk, GLib  # noqa: E402
     # Register a real program name: this is what the AT-SPI bus and
     # screen readers show — without it every wootc GUI is "python3".
     GLib.set_prgname("wootc-go-native-gui")
@@ -529,12 +534,27 @@ def build_gui():
 
     class App(Adw.Application):
         def __init__(self):
-            super().__init__(application_id="org.tunaos.wootc.GoNative")
+            super().__init__(application_id="org.tunaos.wootc.GoNative",
+                             flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+            self.win = None
 
         def do_activate(self):
-            Win(self).present()
+            if self.win is None:
+                self.win = Win(self)
+                self.win.connect("destroy", lambda *_a: setattr(self, "win", None))
+            self.win.present()
 
-    return App().run(None)
+        def do_command_line(self, cl):
+            self.activate()
+            # From the login notice (wootc-remove-windows-notice, #231):
+            # go straight to the Remove Windows dialog while it is offered.
+            if "--remove-windows" in cl.get_arguments():
+                rw = eng.remove_windows_status()
+                if wants_remove_windows_dialog(rw):
+                    self.win.confirm_remove_windows(rw)
+            return 0
+
+    return App().run(sys.argv)
 
 
 if __name__ == "__main__":

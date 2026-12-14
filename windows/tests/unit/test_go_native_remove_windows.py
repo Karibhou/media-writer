@@ -68,6 +68,18 @@ class RemoveWindowsTests(unittest.TestCase):
         self.assertNotIn('subprocess', body)
         self.assertNotIn('GRADUATE', body)
 
+    def test_the_login_notice_opens_the_dialog(self):
+        self.assertFalse(gui.wants_remove_windows_dialog(None))
+        self.assertFalse(gui.wants_remove_windows_dialog({'offered': True, 'stage': 'confirmed'}))
+        self.assertTrue(gui.wants_remove_windows_dialog({'offered': True, 'stage': ''}))
+        src = GUI.read_text()
+        body = src[src.index('class App('):]
+        self.assertIn('Gio.ApplicationFlags.HANDLES_COMMAND_LINE', body)
+        self.assertIn('def do_command_line(self, cl):', body)
+        self.assertIn('"--remove-windows" in cl.get_arguments()', body)
+        self.assertIn('self.win.confirm_remove_windows(rw)', body)
+        self.assertIn('App().run(sys.argv)', body)
+
     def test_run_confirms_and_asks_for_restarts(self):
         fake = FakeEngine(self)
         eng = gui.GoNativeEngine(pkexec=False)
