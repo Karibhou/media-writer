@@ -91,34 +91,38 @@ a commit that is not the head of `main`.
 
 ### What gates a release
 
-Nothing in `bootc-migrate-release.yml`. The gate is `required-checks` in `bootc-migrate-ci.yml` — the
-single context branch protection watches — and every other gate feeds into
-it, the `e2e` job included. No pull request reaches `main` without CI *and*
-its round-robin slice of the gating E2E cells green on its head commit; the
-nightly run covers the full matrix. `docs/testing.md` records the incident
-that established the "everything feeds required-checks" rule and the
-round-robin schedule.
+Nothing in `bootc-migrate-release.yml`. The gate is `required-checks` in `bootc-migrate-ci.yml`,
+and every other gate feeds into it, the `e2e` job included. `main` does not
+require that check today. The only active ruleset, `Merge queue (main)`, lists
+no required status checks, so nothing blocks a merge on a failing or still
+running check. A red `required-checks` never stops a merge. Check the
+conclusion on the head commit before merging a version bump; a pull request
+can reach `main` with CI red. Per pull request, CI runs a round-robin slice of
+the gating E2E cells; the nightly run covers the full matrix.
+`docs/testing.md` records the incident that established the "everything feeds
+required-checks" rule and the round-robin schedule.
 
-Two consequences worth knowing:
+Two more things worth knowing:
 
-- A **direct push to `main`** that bypasses a pull request bypasses the gate
-  entirely, and if it carries a version bump it releases. Don't do that.
+- A **direct push to `main`** gets no CI run before it lands: CI runs only
+  afterwards, alongside the release. If it carries a version bump, it releases
+  anyway. Don't do that.
 - The commit that gets released is the **squashed merge commit**, not the pull
   request head that E2E actually ran on. Those are identical in content unless
-  `main` moved between the E2E run and the merge. Closing that window is what
-  the merge queue in `docs/testing.md`'s "Gaps / next automation" is for; it is
-  the one respect in which this is weaker than a human tagging a commit whose
-  own E2E run they had watched go green.
+  `main` moved between the E2E run and the merge. The merge queue is on, but
+  `bootc-migrate-ci.yml` does not run on `merge_group`, so it does not close
+  that window yet.
 
-`bootc-migrate-release.yml` deliberately does not re-check CI or E2E itself. A second gate
+`bootc-migrate-release.yml` deliberately does not re-check CI or E2E itself. A release-time gate
 would have to wait for the same multi-hour matrix the `e2e` job already runs
 (see #235), occupying a runner for hours per release and giving releases a new
 way to fail that has nothing to do with releasing.
 
 ## Before merging a version bump
 
-Items 1-3 are the ones `required-checks` already enforces, listed so you know
-what is standing between the bump and a publish. Items 4 and 5 are yours: no
+Items 1-3 are the ones `required-checks` aggregates, listed so you know
+what is standing between the bump and a publish. No ruleset enforces them on
+`main` today, so check them yourself. Items 4 and 5 are yours: no
 check can tell whether the changelog describes what is about to ship.
 
 1. `just check` — clippy, rustfmt, unit tests, shellcheck. *(CI: `validate`.)*
